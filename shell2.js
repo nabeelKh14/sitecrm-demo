@@ -91,7 +91,7 @@ function render(){
 }
 
 /* ---------- territory map ---------- */
-let MAP_TAB = "nyc";
+let MAP_TAB = "london";
 const TERRITORY = {
   nyc:    { label: "NYC · permits",   src: "nyc_dob", minLat: 40.49, maxLat: 40.87, minLng: -74.26, maxLng: -73.68 },
   london: { label: "SW London · planning", src: "planit", minLat: 51.33, maxLat: 51.52, minLng: -0.46, maxLng: -0.12 },
@@ -188,7 +188,7 @@ function mapCard(){
 function todayQueue(){
   const th = (LG && LG.config && LG.config.threshold) || 55;
   const leads = leadsAll().filter(l => l.status !== "dismissed" && (l.score || 0) >= th);
-  leads.sort((a, b) => (b.score||0)*(+b.cost||1) - (a.score||0)*(+a.cost||1));
+  leads.sort((a, b) => (b.score||0) - (a.score||0) || (+b.cost||0) - (+a.cost||0));
   const overdue = [];
   (S.projects || []).forEach(p => (p.tasks||[]).forEach(t => {
     if (t.status !== "completed" && isOver(t.due)) overdue.push({ p, t });
@@ -436,10 +436,10 @@ function mapCard(){
     <div class="maphd">
       <div><h2>Territory</h2><div class="sub">${GEO[MAP_TAB] ? "Borough boundaries · live permits" : "Loading geometry…"}</div></div>
       <div class="tabs">
+        <button class="${MAP_TAB === "london" ? "on" : ""}" onclick="MAP_TAB='london';render()">LONDON</button>
+        <button class="${MAP_TAB === "nyc" ? "on" : ""}" onclick="MAP_TAB='nyc';render()">NYC</button>
         <button class="${MAP_MODE === "heat" ? "on" : ""}" onclick="MAP_MODE='heat';render()">HEAT</button>
         <button class="${MAP_MODE === "dots" ? "on" : ""}" onclick="MAP_MODE='dots';render()">DOTS</button>
-        <button class="${MAP_TAB === "nyc" ? "on" : ""}" onclick="MAP_TAB='nyc';render()">NYC</button>
-        <button class="${MAP_TAB === "london" ? "on" : ""}" onclick="MAP_TAB='london';render()">LONDON</button>
       </div>
     </div>
     <div class="mapwrap">${mapSVG(MAP_TAB)}</div>
